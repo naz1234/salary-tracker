@@ -1,0 +1,102 @@
+/* Keep the licensed meter in the same palette as the cycle and bill cards. */
+.fixed-payments {
+  container: fixed-summary / inline-size;
+  --paid: var(--primary);
+  --outstanding: 24 92% 37%;
+}
+.dark .fixed-payments { --outstanding: 33 96% 72%; }
+
+.fixed-payments .fixed-all[aria-pressed="true"] {
+  color: hsl(var(--primary-foreground));
+  background-color: hsl(var(--primary));
+  border-color: transparent;
+}
+.fixed-cycle-amount { overflow-wrap: anywhere; }
+.fixed-payment-track > div:last-child {
+  height: 0.75rem;
+  gap: 3px;
+}
+.fixed-payment-track > div:last-child > span,
+.fixed-payments[data-empty="paid"] .fixed-payment-track button:first-child,
+.fixed-payments[data-empty="due"] .fixed-payment-track button:nth-child(2) {
+  display: none;
+}
+.fixed-payment-track button { padding: 0; min-width: 0; }
+.fixed-payments[data-empty] .fixed-payment-track button { opacity: 1 !important; }
+.fixed-payment-track button::after {
+  content: "";
+  position: absolute;
+  inset: -10px 0;
+}
+.fixed-payment-track button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+/* Motion owns the transform while the tooltip enters and exits. */
+.fixed-payment-track .fixed-payment-tip {
+  translate: -50% 0;
+  --tw-translate-x: 0;
+}
+.fixed-payment-meter .fixed-payment-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+  margin-top: 1rem;
+}
+.fixed-payment-legend > button {
+  --color: var(--paid);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-content: start;
+  justify-items: start;
+  align-content: center;
+  gap: 0.25rem 0.45rem;
+  min-height: 4.15rem;
+  border-radius: 0.95rem;
+  border: 1px solid hsl(var(--border) / 0.8);
+  background: hsl(var(--card) / 0.86);
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.fixed-payment-legend > button + button { --color: var(--outstanding); }
+.fixed-payment-legend > button[aria-pressed="true"] {
+  background: linear-gradient(hsl(var(--color) / 0.09), hsl(var(--color) / 0.09)), hsl(var(--card));
+  border-color: hsl(var(--color) / 0.62);
+  box-shadow: inset 0 0 0 1px hsl(var(--color) / 0.18);
+}
+.fixed-payment-legend > button:not(:disabled) { opacity: 1; }
+.fixed-payment-legend > button > span:nth-child(2) {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: hsl(var(--muted-foreground));
+}
+.fixed-payment-legend [data-slot="digit-swap"] {
+  grid-column: 1 / -1;
+  font-family: inherit;
+  font-weight: 850;
+  font-size: 1rem;
+  font-size: clamp(.875rem, 4.65cqi, 1.0625rem);
+  color: hsl(var(--color));
+  line-height: 1.3;
+}
+.fixed-payment-meter button:focus-visible,
+.fixed-payments .fixed-all:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.fixed-bill-menu [data-beui-dropdown-item] { min-height: 44px; }
+.fixed-bill-menu [data-beui-dropdown-item][data-disabled] { opacity: 0.5; }
+@media (hover:hover) {
+  .fixed-payment-legend > button:hover:not(:disabled) { border-color: hsl(var(--color)); }
+}
+@media (hover:none) {
+  .fixed-payment-track .fixed-payment-tip { display: none; }
+}
+@container fixed-summary (max-width: 305px) {
+  .fixed-payment-legend > button { padding-inline: 0.5rem; }
+  .fixed-cycle-amount { font-size: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fixed-payments *, .fixed-bill-menu * { transition-duration: 0s; }
+}
