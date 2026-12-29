@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClientInstance } from "@/lib/query-client";
@@ -5,12 +6,15 @@ import { BrowserRouter as Router, Navigate, Route, Routes } from "react-router-d
 import PageNotFound from "./lib/PageNotFound";
 import Dashboard from "./pages/Dashboard";
 import Expenses from "./pages/Expenses";
-import FixedSpending from "./pages/FixedSpending";
+import MobileLayout from "./components/MobileLayout";
 import FutureExpenses from "./pages/FutureExpenses";
 import SalaryCycles from "./pages/SalaryCycles";
 import CycleDetail from "./pages/CycleDetail";
 import SettingsPage from "./pages/SettingsPage";
 import AppErrorBoundary from "./components/AppErrorBoundary";
+
+// Keep the meter and menu animation runtime off the other routes.
+const FixedSpending = lazy(() => import("./pages/FixedSpending"));
 
 function App() {
   return (
@@ -21,7 +25,15 @@ function App() {
           {/* Public app pages: anyone with the link can open and edit without login. */}
           <Route path="/" element={<Dashboard />} />
           <Route path="/expenses" element={<Expenses />} />
-          <Route path="/fixed" element={<FixedSpending />} />
+          <Route path="/fixed" element={
+            <Suspense fallback={
+              <MobileLayout>
+                <p className="py-4 text-sm text-muted-foreground" role="status">Loading fixed spending…</p>
+              </MobileLayout>
+            }>
+              <FixedSpending />
+            </Suspense>
+          } />
           <Route path="/future" element={<FutureExpenses />} />
           <Route path="/cycles" element={<SalaryCycles />} />
           <Route path="/cycle/:cycleId" element={<CycleDetail />} />

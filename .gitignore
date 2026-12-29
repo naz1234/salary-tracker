@@ -12,6 +12,8 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+# The paid registry source stays on the developer's machine.
+/tools/fixed-ui/.beui/
 dist
 dist-ssr
 *.local

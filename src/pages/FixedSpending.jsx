@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { cloudflare } from "@/api/cloudflareClient";
 import { Button } from "@/components/ui/button";
@@ -19,12 +19,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { FixedPaymentSummary, FixedBillMenu } from "@/generated/fixed-spending";
+import "@/components/fixed-payments.css";
 import {
   AlertTriangle,
   ArrowDown,
@@ -32,13 +28,11 @@ import {
   Building2,
   CalendarDays,
   CheckCircle2,
-  CircleAlert,
   Clock3,
   Flame,
   HandCoins,
   Home,
   Landmark,
-  MoreVertical,
   Pencil,
   Phone,
   Plus,
@@ -46,7 +40,6 @@ import {
   RefreshCw,
   Repeat,
   ShieldCheck,
-  Trash2,
   Wallet,
   Wifi,
   Zap,
@@ -423,6 +416,8 @@ export default function FixedSpending() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
+  const removalTrigger = useRef(null);
+  const pageTitle = useRef(null);
   const [deleting, setDeleting] = useState(false);
   const [arrangeMode, setArrangeMode] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
@@ -720,17 +715,6 @@ export default function FixedSpending() {
   const visibleItems = arrangeMode ? items : filteredItems;
   const deleteItem = items.find((item) => item.id === deleteId);
 
-  const filters = [
-    { key: "all", label: "All", count: items.length, dot: "bg-emerald-500" },
-    {
-      key: "paid",
-      label: "Paid",
-      count: paidItems.length,
-      dot: "bg-emerald-500",
-    },
-    { key: "due", label: "Due", count: dueItems.length, dot: "bg-orange-500" },
-  ];
-
   return (
     <MobileLayout>
       <div
@@ -743,8 +727,8 @@ export default function FixedSpending() {
         }}
       >
         <div className="space-y-3">
-          <header className="flex items-center justify-between gap-3">
-            <h1 className="text-xl font-extrabold tracking-tight text-foreground">
+          <header className="flex items-center justify-between gap-2">
+            <h1 ref={pageTitle} tabIndex={-1} className="text-lg font-extrabold tracking-tight text-foreground min-[380px]:text-xl">
               Fixed Spending
             </h1>
             {cycle && (
@@ -755,7 +739,7 @@ export default function FixedSpending() {
                     size="sm"
                     variant="outline"
                     disabled={savingOrder}
-                    className={`h-10 rounded-2xl px-3 text-[13px] font-bold shadow-sm ${
+                    className={`h-10 rounded-2xl px-2 min-[380px]:px-3 text-[13px] font-bold shadow-sm max-[379px]:[&_svg]:hidden ${
                       arrangeMode
                         ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900"
                         : "border-border bg-card text-muted-foreground dark:text-foreground hover:bg-background"
@@ -831,34 +815,17 @@ export default function FixedSpending() {
           )}
 
           {cycle && (
-            <section className="pika-card pika-cycle-card relative overflow-hidden rounded-[1.5rem] p-4">
-              <div className="relative flex items-center gap-3">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-1 dark:ring-inset dark:ring-emerald-500/10">
-                  <Wallet className="h-7 w-7" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold text-muted-foreground">Total Fixed Spending</p>
-                  <h2 className="mt-1 text-[1.3rem] font-black tracking-tight text-foreground">{formatMoney(total)}</h2>
-                </div>
-                <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-extrabold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-1 dark:ring-inset dark:ring-emerald-500/10">
-                  {items.length} item{items.length !== 1 ? "s" : ""}
-                </span>
-              </div>
-              <div className="relative mt-3 grid grid-cols-2 gap-2">
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-card/70 dark:bg-card/80 px-3 py-2 ring-1 ring-emerald-100 dark:ring-emerald-500/25">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> Paid
-                  </span>
-                  <span className="text-[11px] font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">{formatMoney(paidTotal)}</span>
-                </div>
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-card/70 dark:bg-card/80 px-3 py-2 ring-1 ring-orange-100 dark:ring-orange-500/25">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
-                    <Clock3 className="h-4 w-4 text-orange-600 dark:text-orange-400" /> Due
-                  </span>
-                  <span className="text-[11px] font-extrabold tabular-nums text-orange-600 dark:text-orange-400">{formatMoney(dueTotal)}</span>
-                </div>
-              </div>
-            </section>
+            <FixedPaymentSummary
+              total={total}
+              paid={paidTotal}
+              due={dueTotal}
+              paidCount={paidItems.length}
+              dueCount={dueItems.length}
+              filter={statusFilter}
+              onFilter={setStatusFilter}
+              disabled={arrangeMode || savingOrder}
+              formatMoney={formatMoney}
+            />
           )}
 
           {!cycle && !loading && !loadError && (
@@ -866,37 +833,6 @@ export default function FixedSpending() {
               No salary cycle selected. Create one first from the Dashboard or
               open one from Salary Cycles.
             </p>
-          )}
-
-          {cycle && (
-            <div className="grid grid-cols-3 gap-1.5">
-              {filters.map((filter) => {
-                const active = statusFilter === filter.key;
-                return (
-                  <button
-                    key={filter.key}
-                    type="button"
-                    onClick={() => setStatusFilter(filter.key)}
-                    disabled={arrangeMode}
-                    aria-pressed={active}
-                    className={`h-9 rounded-xl border px-1.5 text-[11px] font-medium transition-all disabled:opacity-60 ${
-                      active
-                        ? filter.key === "all"
-                          ? "pika-action border-primary/20 text-white ring-1 ring-primary/20"
-                          : "border-emerald-100 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shadow-sm"
-                        : "border-border bg-card/80 text-muted-foreground shadow-sm hover:bg-background"
-                    }`}
-                  >
-                    <span className="inline-flex items-center justify-center gap-1.5">
-                      {filter.key !== "all" && (
-                        <span className={`h-2 w-2 rounded-full ${filter.dot}`} />
-                      )}
-                      {filter.label} ({filter.count})
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
           )}
 
           {arrangeMode && (
@@ -974,8 +910,15 @@ export default function FixedSpending() {
               </p>
             </div>
           ) : visibleItems.length === 0 && cycle ? (
-            <div className="rounded-[1.5rem] border border-border bg-card/80 p-6 text-center text-sm text-muted-foreground shadow-sm">
-              No {statusFilter} fixed spending item found.
+            <div className="rounded-[1.5rem] border border-border bg-card/80 px-5 py-4 text-center text-sm text-muted-foreground shadow-sm" role="status">
+              {statusFilter === "due" ? (
+                <p className="inline-flex items-center gap-2 font-bold text-primary">
+                  <CheckCircle2 className="size-5" aria-hidden="true" /> All bills paid
+                </p>
+              ) : <p>No bills marked as paid yet.</p>}
+              <button type="button" className="mx-auto flex min-h-10 items-center font-bold text-foreground underline underline-offset-4" onClick={() => setStatusFilter("all")}>
+                View all bills
+              </button>
             </div>
           ) : (
             <div className="space-y-2">
@@ -1020,7 +963,7 @@ export default function FixedSpending() {
                       </p>
                     </div>
 
-                    <div className="ml-1 flex w-[90px] shrink-0 flex-col items-end gap-0.5">
+                    <div className="ml-1 flex w-[100px] shrink-0 flex-col items-end gap-0.5">
                       <p
                         className={`text-right text-[12px] font-medium leading-tight tabular-nums ${amount}`}
                       >
@@ -1057,7 +1000,7 @@ export default function FixedSpending() {
                               type="button"
                               onClick={() => togglePaid(i)}
                               disabled={isSavingPaid || savingOrder}
-                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-default disabled:opacity-70 ${
+                              className={`flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-default disabled:opacity-70 ${
                                 i.is_paid
                                   ? "bg-primary/10 text-primary hover:bg-primary/20"
                                   : "bg-orange-50 text-orange-600 hover:bg-orange-100 dark:bg-transparent dark:text-orange-400 dark:hover:bg-orange-500/10"
@@ -1078,7 +1021,7 @@ export default function FixedSpending() {
 
                             <button
                               type="button"
-                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-background"
+                              className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-background"
                               onClick={() => {
                                 setEditing(i);
                                 setSheetOpen(true);
@@ -1088,41 +1031,17 @@ export default function FixedSpending() {
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
 
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <button
-                                  type="button"
-                                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-background"
-                                  aria-label={`More options for ${i.name}`}
-                                >
-                                  <MoreVertical className="h-3.5 w-3.5" />
-                                </button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                align="end"
-                                className="w-44 rounded-2xl"
-                              >
-                                <DropdownMenuItem
-                                  onClick={() => togglePaid(i)}
-                                  disabled={isSavingPaid}
-                                  className="gap-2"
-                                >
-                                  {i.is_paid ? (
-                                    <CircleAlert className="h-4 w-4" />
-                                  ) : (
-                                    <CheckCircle2 className="h-4 w-4" />
-                                  )}
-                                  {i.is_paid ? "Mark as Due" : "Mark as Paid"}
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() => setDeleteId(i.id)}
-                                  className="gap-2 text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                  {i.repeat_every_cycle ? "Remove This Cycle" : "Delete"}
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                            <FixedBillMenu
+                              name={i.name}
+                              paid={i.is_paid}
+                              recurring={i.repeat_every_cycle}
+                              busy={isSavingPaid || savingOrder}
+                              onPaid={() => togglePaid(i)}
+                              onRemove={(trigger) => {
+                                removalTrigger.current = trigger;
+                                setDeleteId(i.id);
+                              }}
+                            />
                           </>
                         )}
                       </div>
@@ -1167,7 +1086,15 @@ export default function FixedSpending() {
           if (!open && !deleting) setDeleteId(null);
         }}
       >
-        <AlertDialogContent>
+        <AlertDialogContent
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            const button = removalTrigger.current;
+            removalTrigger.current = null;
+            if (button?.isConnected) button.focus({ preventScroll: true });
+            else pageTitle.current?.focus();
+          }}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>
               {deleteItem?.repeat_every_cycle
@@ -1175,6 +1102,7 @@ export default function FixedSpending() {
                 : "Delete this item?"}
             </AlertDialogTitle>
             <AlertDialogDescription>
+              <strong className="mb-1 block break-words text-foreground">{deleteItem?.name}</strong>
               {deleteItem?.repeat_every_cycle
                 ? `This item will be removed only from the ${formatDisplayDate(cycle?.start_date)} salary cycle. It will return automatically in the next cycle.`
                 : "This action cannot be undone."}
